@@ -124,7 +124,7 @@ uv run pubmed_crawler.py -s supplemental_grants.csv
 ```
 
 Publications found *only* via a supplemental grant still get a manifest
-row, but `grantId` is left blank (they're not linked to a Grants table
+row, but `grant_id` is left blank (they're not linked to a Grants table
 entry) and the matching supplemental grant number(s) are recorded in an
 extra `secondaryGrantMatch` column for curator review. This isn't run by
 default -- new NAMHub publications are expected to cite one of the 6 core
@@ -170,22 +170,22 @@ minutes. Once complete, a manifest will be found in a folder called
 `output`, with a name like `<yyyy-mm-dd>_publications-manifest.xlsx`.
 
 The manifest's `manifest` sheet has one row per new publication, with
-columns matching the live NAMHub Publications table (`camelCase`, e.g.
-`pubMedId`, `grantId`) rather than the LinkML/JSON-schema's `PascalCase`
-field names. `studyId` is auto-filled whenever `grantId` resolves to one
+columns matching the live NAMHub Publications table (`snake_case`, e.g.
+`pub_med_id`, `grant_id`) rather than the LinkML/JSON-schema's `PascalCase`
+field names. `study_id` is auto-filled whenever `grant_id` resolves to one
 of the 6 core grants (via the Studies table's own grant linkage);
-otherwise, along with `namId`, `assay`, and `tissue`, it's filled in as
+otherwise, along with `nam_id`, `assay`, and `tissue`, it's filled in as
 `Pending Annotation` for a curator to fill in by hand before the rows are
-uploaded to Synapse. `grantId`, `studyId`, `namId`, `assay`, and `tissue`
+uploaded to Synapse. `grant_id`, `study_id`, `nam_id`, `assay`, and `tissue`
 are all multi-value (`STRING_LIST`) columns on the live table, so
 manually-curated values should be comma-separated. A `standard_terms`
 sheet lists the current controlled-vocabulary values for `assay` to help
 with that curation (`tissue` is free-text, with no controlled
-vocabulary). `datasetAlias` is auto-filled with any GEO/SRA(study-level)/
+vocabulary). `dataset_alias` is auto-filled with any GEO/SRA(study-level)/
 dbGaP accessions NCBI's pubmed→gds/sra/bioproject elink associates with
 that publication -- i.e. datasets generated *for* the paper, not ones it
 merely cites -- and is left blank if there aren't any. `abstract` is
-pulled from Europe PMC's `abstractText`, when available. `publicationAccessibility`
+pulled from Europe PMC's `abstractText`, when available. `publication_accessibility`
 reports each publication's open-access status from Unpaywall (its enum
 only allows "Open Access"/"Restricted Access" -- left blank rather than
 some third placeholder if it can't be determined), and the manifest is

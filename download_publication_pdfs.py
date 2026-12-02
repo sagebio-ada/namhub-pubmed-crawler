@@ -1,11 +1,14 @@
 #!/usr/bin/env python3
 """Download publication PDFs from a CSV manifest.
 
-Ported unmodified from the MC2 Center's ai-curation-pipeline
+Ported from the MC2 Center's ai-curation-pipeline
 (https://github.com/mc2-center/ai-curation-pipeline) -- domain-agnostic, so
 it works as-is against namhub-pubmed-crawler's manifest CSVs (column
-detection is fuzzy: e.g. "doi", "publicationTitle", and "pubMedId" are all
-recognized).
+detection is fuzzy: e.g. "doi", "publication_title", and "pub_med_id" are
+all recognized). detect_columns()'s pmid/pubmed_url candidates have one
+NAMHub-specific addition ("pub_med") since the live table's snake_case
+"pub_med_id" doesn't contain the substring "pubmed" the way the original
+camelCase "pubMedId" did.
 
 This script reads a CSV file with publication metadata (such as DOI, PubMed ID,
 and title columns), attempts to locate an open-access PDF for each publication,
@@ -173,8 +176,8 @@ def detect_columns(fieldnames: Iterable[str]) -> Dict[str, Optional[str]]:
     return {
         "title": choose("Publication Title", "title", "article title"),
         "doi": choose("Publication Doi", "doi", "DOI"),
-        "pmid": choose("Pubmed Id", "PMID", "pubmed"),
-        "pubmed_url": choose("Pubmed Url", "pubmed url"),
+        "pmid": choose("Pubmed Id", "PMID", "pubmed", "pub_med"),
+        "pubmed_url": choose("Pubmed Url", "pubmed url", "pub_med_link"),
         "journal": choose("Publication Journal", "journal"),
         "year": choose("Publication Year", "year"),
         "pdf_url": choose("pdf", "pdf url", "full text pdf", "publication pdf"),

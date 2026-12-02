@@ -284,7 +284,7 @@ def _fetch_oa_status(raw_doi, email):
 
     Returns:
         tuple: (raw_doi, accessibility). accessibility is None if it
-        couldn't be determined -- publicationAccessibility's enum only
+        couldn't be determined -- publication_accessibility's enum only
         allows "Open Access"/"Restricted Access", so an unknown status is
         left blank rather than given some third placeholder value.
     """
@@ -519,25 +519,25 @@ def pull_info(pmids, curr_grants, email, supplemental_grant_numbers=None, studie
         dataset_ids = {*gse_ids, *srp, *dbgaps}
 
         publication_info = {
-            "pubMedId": [pmid],
-            "pubMedLink": [f"https://pubmed.ncbi.nlm.nih.gov/{pmid}"],
-            "publicationTitle": [title],
-            "publicationYear": [int(year) if year else None],
+            "pub_med_id": [pmid],
+            "pub_med_link": [f"https://pubmed.ncbi.nlm.nih.gov/{pmid}"],
+            "publication_title": [title],
+            "publication_year": [int(year) if year else None],
             "authors": [", ".join(authors)],
             "journal": [journal],
             "abstract": [abstract],
-            # grantId, studyId, namId, assay, and tissue are all
+            # grant_id, study_id, nam_id, assay, and tissue are all
             # multi-value (STRING_LIST) columns on the live Publications
             # table, so multiple values are comma-separated here.
             "keywords": [", ".join(keywords)],
             "doi": [doi],
-            "grantId": [", ".join(sorted(grant_ids))],
-            "namId": [PENDING_ANNOTATION],
-            "studyId": [", ".join(sorted(study_ids)) if study_ids else PENDING_ANNOTATION],
+            "grant_id": [", ".join(sorted(grant_ids))],
+            "nam_id": [PENDING_ANNOTATION],
+            "study_id": [", ".join(sorted(study_ids)) if study_ids else PENDING_ANNOTATION],
             "assay": [PENDING_ANNOTATION],
             "tissue": [PENDING_ANNOTATION],
-            "datasetAlias": [", ".join(sorted(dataset_ids))],
-            "publicationAccessibility": [accessibility],
+            "dataset_alias": [", ".join(sorted(dataset_ids))],
+            "publication_accessibility": [accessibility],
             "secondaryGrantMatch": [", ".join(sorted(secondary_matches))],
         }
         row = pd.DataFrame(publication_info)
@@ -561,7 +561,7 @@ def find_publications(syn, grant_id, table_id, email, supplemental_grant_numbers
         table_name = Table(id=table_id).get().name
         print(f"Comparing with table: {table_name}...")
         current_pmids = (
-            query(f'SELECT "pubMedId" FROM {table_id}')["pubMedId"]
+            query(f'SELECT "pub_med_id" FROM {table_id}')["pub_med_id"]
             .astype(str)
             .tolist()
         )
@@ -646,7 +646,7 @@ def main():
 
         # Generate manifest with open-access publications listed first.
         generate_manifest(
-            table.sort_values(by="publicationAccessibility"), args.output_name
+            table.sort_values(by="publication_accessibility"), args.output_name
         )
 
     print("-- DONE --")

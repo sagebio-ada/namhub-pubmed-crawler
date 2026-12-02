@@ -4,12 +4,12 @@ Reads the "manifest" sheet of an xlsx produced by pubmed_crawler.py or
 import_legacy_publications.py, validates it against the live Publications
 table's actual column schema, converts multi-value cells (comma-separated
 in the manifest, for human readability) into real list values, skips any
-row whose pubMedId is already in the table, and appends the rest.
+row whose pub_med_id is already in the table, and appends the rest.
 
 Unlike the MC2 Center's sync_publications.py, this does NOT truncate and
 fully replace the table -- pubmed_crawler.py-generated manifests are
 inherently incremental (only new publications not already in the table),
-so an append-only, dedupe-by-pubMedId approach fits how it's actually used.
+so an append-only, dedupe-by-pub_med_id approach fits how it's actually used.
 A snapshot version of the table is taken before every write, for rollback.
 
 Usage:
@@ -71,7 +71,7 @@ def validate_headers(manifest, columns):
     This is the exact bug class that made a previous version of this
     crawler silently generate manifests with PascalCase headers
     (e.g. "PubMedId") that didn't match the live table's camelCase
-    columns (e.g. "pubMedId") -- catch it here before any upload.
+    columns (e.g. "pub_med_id") -- catch it here before any upload.
     """
     table_cols = {c["name"] for c in columns}
     manifest_cols = set(manifest.columns)
@@ -97,7 +97,7 @@ def to_cell_value(raw, column_type):
 def build_rows(manifest, columns, existing_pmids):
     """Convert manifest rows into Synapse row lists, in table column order.
 
-    Skips rows whose pubMedId is already present in the live table.
+    Skips rows whose pub_med_id is already present in the live table.
 
     Returns:
         tuple: (list of row-value lists, number of rows skipped as duplicates)
@@ -108,7 +108,7 @@ def build_rows(manifest, columns, existing_pmids):
     rows = []
     skipped = 0
     for _, record in manifest.iterrows():
-        pmid = record.get("pubMedId")
+        pmid = record.get("pub_med_id")
         if pmid in existing_pmids:
             skipped += 1
             continue
@@ -131,12 +131,12 @@ def main():
     print("Manifest columns match the live table schema.")
 
     existing_pmids = set(
-        syn.tableQuery(f'SELECT "pubMedId" FROM {args.table_id}')
-        .asDataFrame()["pubMedId"]
+        syn.tableQuery(f'SELECT "pub_med_id" FROM {args.table_id}')
+        .asDataFrame()["pub_med_id"]
         .astype(str)
     )
     rows, skipped = build_rows(manifest, columns, existing_pmids)
-    print(f"{len(rows)} new row(s) to add; {skipped} skipped (pubMedId already in table)")
+    print(f"{len(rows)} new row(s) to add; {skipped} skipped (pub_med_id already in table)")
 
     if args.dry_run:
         print("\n[dry-run] No changes written to Synapse.")
